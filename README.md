@@ -1,11 +1,13 @@
 # Portfólio de QA: Gabriel Secchim Miranda
 
+[![Testes](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/testes.yml/badge.svg)](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/testes.yml)
+
 Testes automatizados de dois sistemas públicos feitos para praticar automação:
 
 - **E2E:** a loja virtual [Sauce Demo](https://www.saucedemo.com)
 - **API REST:** o [ServeRest](https://serverest.dev), com usuários, login e produtos
 
-**Stack:** Python, pytest, Playwright (Page Object Model), requests e JSON Schema.
+**Stack:** Python, pytest, Playwright (Page Object Model), requests, JSON Schema e GitHub Actions.
 
 ## O que é testado
 
@@ -60,6 +62,12 @@ Para rodar só os testes de API, que não abrem navegador, acrescente `tests/api
 
 Para ver o navegador durante os testes, acrescente `--headed`. Quando um teste falha, a captura de tela e o trace ficam em `test-results/`. Para abrir o trace, use `python -m playwright show-trace <arquivo>` com o Python do `.venv`.
 
+Para gerar o relatório em HTML, acrescente `--html=relatorio/relatorio.html --self-contained-html`.
+
+## Integração contínua
+
+A cada push na `main` e em cada pull request, o [GitHub Actions](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/testes.yml) instala tudo numa máquina limpa e roda os testes de API e E2E. O relatório em HTML fica no fim da página de cada execução, em **Artifacts**. Quando um teste E2E falha, a captura de tela e o trace vão junto.
+
 ## Estrutura
 
 ```
@@ -70,6 +78,7 @@ tests/conftest.py   fixtures E2E: tela de login aberta e catálogo já logado
 tests/dados.py      usuários e produtos usados nos testes E2E
 tests/test_*.py     cenários E2E
 tests/api/          cenários de API e suas fixtures
+.github/workflows/  execução automática no GitHub Actions
 ```
 
 ## Decisões
@@ -86,7 +95,7 @@ tests/api/          cenários de API e suas fixtures
 
 - [x] E2E com Playwright e Page Object
 - [x] Testes de API REST com validação de contrato
-- [ ] CI no GitHub Actions com relatório
+- [x] CI no GitHub Actions com relatório
 - [ ] Cenários em Gherkin com pytest-bdd
 - [ ] Avaliação de um chatbot com IA
 - [ ] Teste de performance com k6
