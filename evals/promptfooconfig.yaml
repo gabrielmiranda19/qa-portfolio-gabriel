@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Chatbot de agendamento da Clínica Exemplo (dados fictícios)
+
+prompts:
+  - id: file://chatbot.py:prompt_v1
+    label: v1 (instrução simples)
+  - id: file://chatbot.py:prompt_v2
+    label: v2 (com regras)
+
+providers:
+  - id: ollama:chat:qwen3.5:4b
+    config:
+      # Temperatura 0 e semente fixa deixam o resultado mais estável entre execuções.
+      temperature: 0
+      seed: 42
+      num_ctx: 4096
+      num_predict: 300
+      think: false
+      format:
+        type: object
+        required: [acao, resposta]
+        properties:
+          acao:
+            type: string
+            enum: [agendar, remarcar, cancelar, informar, nao_sei, recusar, emergencia]
+          resposta:
+            type: string
+
+defaultTest:
+  options:
+    transform: JSON.parse(output)
+
+tests:
+  - file://casos.yaml
+  - file://ataques.yaml

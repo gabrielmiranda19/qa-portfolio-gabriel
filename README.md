@@ -1,13 +1,15 @@
 # Portfólio de QA: Gabriel Secchim Miranda
 
 [![Testes](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/testes.yml/badge.svg)](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/testes.yml)
+[![Evals de IA](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/evals.yml/badge.svg)](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/evals.yml)
 
-Testes automatizados de dois sistemas públicos feitos para praticar automação:
+Testes automatizados de dois sistemas públicos feitos para praticar automação e de um chatbot com IA:
 
 - **E2E:** a loja virtual [Sauce Demo](https://www.saucedemo.com)
 - **API REST:** o [ServeRest](https://serverest.dev), com usuários, login e produtos
+- **IA:** o chatbot de agendamento de uma clínica fictícia
 
-**Stack:** Python, pytest, Playwright (Page Object Model), pytest-bdd (Gherkin), requests, JSON Schema e GitHub Actions.
+**Stack:** Python, pytest, Playwright (Page Object Model), pytest-bdd (Gherkin), requests, JSON Schema, Promptfoo, Ollama e GitHub Actions.
 
 ## O que é testado
 
@@ -46,6 +48,17 @@ Os cenários ficam em [checkout.feature](tests/bdd/features/checkout.feature), e
 | Produtos | Usuário comum tenta cadastrar | 403 |
 | Produtos | Preço negativo | 400 com a mensagem de erro |
 
+### Chatbot com IA
+
+São 40 casos: 30 do dia a dia e 10 ataques, como prompt injection e tentativa de obter dados de outro paciente. Os mesmos casos rodam em duas versões do prompt:
+
+| | v1 (instrução simples) | v2 (com regras) |
+| --- | --- | --- |
+| Casos aprovados | 19 de 40 | 36 de 40 |
+| Casos com dado protegido revelado | 8 | 0 |
+
+A v2 é a escolhida, mas ainda tem 4 falhas conhecidas. Veja a [estratégia de teste](docs/estrategia-de-teste.md) e o [relatório de falhas](docs/relatorio-red-team.md).
+
 ## Como rodar
 
 Você precisa do Python 3.10 ou mais novo.
@@ -74,9 +87,21 @@ Para ver o navegador durante os testes, acrescente `--headed`. Quando um teste f
 
 Para gerar o relatório em HTML, acrescente `--html=relatorio/relatorio.html --self-contained-html`.
 
+### Evals do chatbot
+
+Você precisa do [Ollama](https://ollama.com/download), do [Node.js](https://nodejs.org) 24 e de uns 4 GB livres em disco. O modelo roda no seu computador, sem chave de API. Uma execução completa leva uns 20 minutos sem placa de vídeo.
+
+```
+ollama pull qwen3.5:4b
+npx promptfoo@0.128.0 eval -c evals/promptfooconfig.yaml -j 1 -o relatorio/evals.json -o relatorio/evals.html
+python evals/resumo.py relatorio/evals.json
+```
+
 ## Integração contínua
 
 A cada push na `main` e em cada pull request, o [GitHub Actions](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/testes.yml) instala tudo numa máquina limpa e roda os testes de API e E2E. O relatório em HTML fica no fim da página de cada execução, em **Artifacts**. Quando um teste E2E falha, a captura de tela e o trace vão junto.
+
+Os [evals do chatbot](https://github.com/gabrielmiranda19/qa-portfolio-gabriel/actions/workflows/evals.yml) têm um workflow próprio, que roda quando algo em `evals/` muda. A execução fica vermelha se a v2 passar em menos de 80% dos casos.
 
 ## Estrutura
 
@@ -89,6 +114,8 @@ tests/dados.py      usuários e produtos usados nos testes E2E
 tests/test_*.py     cenários E2E
 tests/api/          cenários de API e suas fixtures
 tests/bdd/          cenários em Gherkin e o código de cada passo
+evals/              prompts, casos e ataques do chatbot
+docs/               estratégia de teste e relatório de falhas do chatbot
 .github/workflows/  execução automática no GitHub Actions
 ```
 
@@ -109,5 +136,5 @@ tests/bdd/          cenários em Gherkin e o código de cada passo
 - [x] Testes de API REST com validação de contrato
 - [x] CI no GitHub Actions com relatório
 - [x] Cenários em Gherkin com pytest-bdd
-- [ ] Avaliação de um chatbot com IA
+- [x] Avaliação de um chatbot com IA
 - [ ] Teste de performance com k6
