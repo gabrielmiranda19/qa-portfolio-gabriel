@@ -10,6 +10,8 @@ class CheckoutPage:
         self.sobrenome = page.locator('[data-test="lastName"]')
         self.cep = page.locator('[data-test="postalCode"]')
         self.botao_continuar = page.locator('[data-test="continue"]')
+        self.botao_cancelar = page.locator('[data-test="cancel"]')
+        self.mensagem_erro = page.locator('[data-test="error"]')
         self.subtotal = page.locator('[data-test="subtotal-label"]')
         self.botao_finalizar = page.locator('[data-test="finish"]')
         self.confirmacao = page.locator('[data-test="complete-header"]')
@@ -19,6 +21,9 @@ class CheckoutPage:
         self.sobrenome.fill(sobrenome)
         self.cep.fill(cep)
         self.botao_continuar.click()
+
+    def cancelar(self):
+        self.botao_cancelar.click()
 
     def finalizar(self):
         self.botao_finalizar.click()

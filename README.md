@@ -7,7 +7,7 @@ Testes automatizados de dois sistemas públicos feitos para praticar automação
 - **E2E:** a loja virtual [Sauce Demo](https://www.saucedemo.com)
 - **API REST:** o [ServeRest](https://serverest.dev), com usuários, login e produtos
 
-**Stack:** Python, pytest, Playwright (Page Object Model), requests, JSON Schema e GitHub Actions.
+**Stack:** Python, pytest, Playwright (Page Object Model), pytest-bdd (Gherkin), requests, JSON Schema e GitHub Actions.
 
 ## O que é testado
 
@@ -20,6 +20,16 @@ Testes automatizados de dois sistemas públicos feitos para praticar automação
 | Carrinho | Adicionar dois itens | Contador em 2 e os dois itens no carrinho |
 | Carrinho | Remover um item | Só o outro item permanece |
 | Checkout | Finalizar a compra | Subtotal correto, pedido confirmado e carrinho vazio |
+
+### E2E em Gherkin
+
+Os cenários ficam em [checkout.feature](tests/bdd/features/checkout.feature), em português, para quem não programa também conseguir ler e revisar.
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Compra com todos os dados | Pedido confirmado e carrinho vazio |
+| Sem nome, sobrenome ou CEP | Erro indicando o campo que faltou |
+| Desistir da compra | O produto continua no carrinho |
 
 ### API
 
@@ -78,6 +88,7 @@ tests/conftest.py   fixtures E2E: tela de login aberta e catálogo já logado
 tests/dados.py      usuários e produtos usados nos testes E2E
 tests/test_*.py     cenários E2E
 tests/api/          cenários de API e suas fixtures
+tests/bdd/          cenários em Gherkin e o código de cada passo
 .github/workflows/  execução automática no GitHub Actions
 ```
 
@@ -88,6 +99,7 @@ tests/api/          cenários de API e suas fixtures
 - **Sem esperas fixas.** O `expect` do Playwright repete a verificação até passar ou atingir o tempo limite.
 - **Testes independentes.** Cada um começa num contexto novo do navegador e pode rodar sozinho.
 
+- **Gherkin em um fluxo só.** Uso no checkout, que tem regras de negócio para discutir com o time. Nos outros testes, o pytest direto é mais simples.
 - **Massa de dados própria.** O ServeRest é público e compartilhado. Cada teste de API cria seus dados com valores únicos e apaga tudo no fim.
 - **API configurável.** Os testes usam `https://serverest.dev`. Para usar outro endereço, como o ServeRest rodando na sua máquina, defina a variável `SERVEREST_URL`.
 
@@ -96,6 +108,6 @@ tests/api/          cenários de API e suas fixtures
 - [x] E2E com Playwright e Page Object
 - [x] Testes de API REST com validação de contrato
 - [x] CI no GitHub Actions com relatório
-- [ ] Cenários em Gherkin com pytest-bdd
+- [x] Cenários em Gherkin com pytest-bdd
 - [ ] Avaliação de um chatbot com IA
 - [ ] Teste de performance com k6
