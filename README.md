@@ -1,10 +1,15 @@
 # Portfólio de QA: Gabriel Secchim Miranda
 
-Testes automatizados de ponta a ponta (E2E) do [Sauce Demo](https://www.saucedemo.com), uma loja virtual pública feita para praticar automação.
+Testes automatizados de dois sistemas públicos feitos para praticar automação:
 
-**Stack:** Python, pytest, Playwright e Page Object Model.
+- **E2E:** a loja virtual [Sauce Demo](https://www.saucedemo.com)
+- **API REST:** o [ServeRest](https://serverest.dev), com usuários, login e produtos
+
+**Stack:** Python, pytest, Playwright (Page Object Model), requests e JSON Schema.
 
 ## O que é testado
+
+### E2E
 
 | Fluxo | Cenário | Resultado esperado |
 | --- | --- | --- |
@@ -13,6 +18,21 @@ Testes automatizados de ponta a ponta (E2E) do [Sauce Demo](https://www.saucedem
 | Carrinho | Adicionar dois itens | Contador em 2 e os dois itens no carrinho |
 | Carrinho | Remover um item | Só o outro item permanece |
 | Checkout | Finalizar a compra | Subtotal correto, pedido confirmado e carrinho vazio |
+
+### API
+
+| Rota | Cenário | Resultado esperado |
+| --- | --- | --- |
+| Usuários | Cadastrar e consultar | 200, contrato válido e os mesmos dados enviados |
+| Usuários | E-mail repetido | 400 com a mensagem de erro |
+| Usuários | Sem nome, e-mail, senha ou perfil | 400 apontando só o campo que faltou |
+| Login | Dados válidos | 200 e token |
+| Login | Senha errada | 401 |
+| Produtos | Listar | 200 e contrato válido |
+| Produtos | Administrador cadastra | 201, e a consulta devolve o mesmo produto |
+| Produtos | Cadastrar sem token | 401 |
+| Produtos | Usuário comum tenta cadastrar | 403 |
+| Produtos | Preço negativo | 400 com a mensagem de erro |
 
 ## Como rodar
 
@@ -36,28 +56,36 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
+Para rodar só os testes de API, que não abrem navegador, acrescente `tests/api` ao último comando.
+
 Para ver o navegador durante os testes, acrescente `--headed`. Quando um teste falha, a captura de tela e o trace ficam em `test-results/`. Para abrir o trace, use `python -m playwright show-trace <arquivo>` com o Python do `.venv`.
 
 ## Estrutura
 
 ```
 pages/              uma classe por página, com seletores e ações
-tests/conftest.py   fixtures: tela de login aberta e catálogo já logado
-tests/dados.py      usuários e produtos usados nos testes
-tests/test_*.py     cenários e verificações
+api/serverest.py    cliente da API, com uma função por chamada
+api/contratos.py    formato esperado das respostas (JSON Schema)
+tests/conftest.py   fixtures E2E: tela de login aberta e catálogo já logado
+tests/dados.py      usuários e produtos usados nos testes E2E
+tests/test_*.py     cenários E2E
+tests/api/          cenários de API e suas fixtures
 ```
 
 ## Decisões
 
-- **Verificações só nos testes.** As páginas sabem como interagir com a tela, e os testes dizem o que é esperado.
+- **Verificações nos testes.** As páginas e o cliente da API sabem como interagir com o sistema, e os testes dizem o que é esperado.
 - **Seletores `data-test`.** Não dependem de estilo nem de posição na tela.
 - **Sem esperas fixas.** O `expect` do Playwright repete a verificação até passar ou atingir o tempo limite.
 - **Testes independentes.** Cada um começa num contexto novo do navegador e pode rodar sozinho.
 
+- **Massa de dados própria.** O ServeRest é público e compartilhado. Cada teste de API cria seus dados com valores únicos e apaga tudo no fim.
+- **API configurável.** Os testes usam `https://serverest.dev`. Para usar outro endereço, como o ServeRest rodando na sua máquina, defina a variável `SERVEREST_URL`.
+
 ## Próximos passos
 
 - [x] E2E com Playwright e Page Object
-- [ ] Testes de API REST com validação de contrato
+- [x] Testes de API REST com validação de contrato
 - [ ] CI no GitHub Actions com relatório
 - [ ] Cenários em Gherkin com pytest-bdd
 - [ ] Avaliação de um chatbot com IA
