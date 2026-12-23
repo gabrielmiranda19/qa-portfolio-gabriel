@@ -1,0 +1,42 @@
+name: Performance
+
+on:
+  push:
+    branches: [main]
+    paths: ["performance/**", ".github/workflows/performance.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: Carga na API
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Instalar o k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "2.4.0"
+
+      # A carga vai para uma cópia local da API, e não para o site público.
+      - name: Subir o ServeRest
+        run: |
+          npx --yes serverest@3.8.0 > serverest.log 2>&1 &
+          timeout 90 bash -c 'until curl -fs http://localhost:3000/produtos > /dev/null; do sleep 1; done'
+
+      - name: Rodar o teste de carga
+        run: |
+          set -o pipefail
+          k6 run --quiet performance/produtos.js | tee resultado.txt
+          { echo '```'; cat resultado.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
